@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Sparkles, MapPin, Plus, Info } from 'lucide-react';
 
 interface CalendarEvent {
@@ -7,58 +7,105 @@ interface CalendarEvent {
   date: Date;
   type: 'academic' | 'holiday' | 'registration' | 'exam' | 'society';
   description?: string;
+  location?: string;
 }
+
+// 固定的学术日历基线数据（学校开学、期末、假期、注册日等）
+const STATIC_ACADEMIC_DATA: CalendarEvent[] = [
+  // August 15 Markers
+  { id: 'reg-23', title: 'Org Registration Open', date: new Date(2023, 7, 15), type: 'registration' },
+  { id: 'reg-24', title: 'Org Registration Open', date: new Date(2024, 7, 15), type: 'registration' },
+  { id: 'reg-25', title: 'Org Registration Open', date: new Date(2025, 7, 15), type: 'registration' },
+  { id: 'reg-26', title: 'Org Registration Open', date: new Date(2026, 7, 15), type: 'registration' },
+  { id: 'reg-27', title: 'Org Registration Open', date: new Date(2027, 7, 15), type: 'registration' },
+
+  // Autumn Semester Starts
+  { id: 'au23-start', title: 'Autumn Classes Begin', date: new Date(2023, 7, 22), type: 'academic' },
+  { id: 'au24-start', title: 'Autumn Classes Begin', date: new Date(2024, 7, 20), type: 'academic' },
+  { id: 'au25-start', title: 'Autumn Classes Begin', date: new Date(2025, 7, 26), type: 'academic' },
+  { id: 'au26-start', title: 'Autumn Classes Begin', date: new Date(2026, 7, 25), type: 'academic' },
+  { id: 'au27-start', title: 'Autumn Classes Begin', date: new Date(2027, 7, 24), type: 'academic' },
+
+  // Final Examinations - Autumn
+  ...[8, 11, 12, 13, 14].map(d => ({ id: `au23-exam-${d}`, title: 'Final Exam', date: new Date(2023, 11, d), type: 'exam' as const })),
+  ...[6, 9, 10, 11, 12].map(d => ({ id: `au24-exam-${d}`, title: 'Final Exam', date: new Date(2024, 11, d), type: 'exam' as const })),
+  ...[12, 15, 16, 17, 18].map(d => ({ id: `au25-exam-${d}`, title: 'Final Exam', date: new Date(2025, 11, d), type: 'exam' as const })),
+  ...[11, 14, 15, 16, 17].map(d => ({ id: `au26-exam-${d}`, title: 'Final Exam', date: new Date(2026, 11, d), type: 'exam' as const })),
+  ...[10, 13, 14, 15, 16].map(d => ({ id: `au27-exam-${d}`, title: 'Final Exam', date: new Date(2027, 11, d), type: 'exam' as const })),
+
+  // Spring Semester Starts
+  { id: 'sp24-start', title: 'Spring Classes Begin', date: new Date(2024, 0, 8), type: 'academic' },
+  { id: 'sp25-start', title: 'Spring Classes Begin', date: new Date(2025, 0, 6), type: 'academic' },
+  { id: 'sp26-start', title: 'Spring Classes Begin', date: new Date(2026, 0, 12), type: 'academic' },
+  { id: 'sp27-start', title: 'Spring Classes Begin', date: new Date(2027, 0, 11), type: 'academic' },
+  { id: 'sp28-start', title: 'Spring Classes Begin', date: new Date(2028, 0, 10), type: 'academic' },
+
+  // Final Examinations - Spring
+  ...[24, 25, 26, 29, 30].map(d => ({ id: `sp24-exam-${d}`, title: 'Final Exam', date: new Date(2024, 3, d), type: 'exam' as const })),
+  ...[23, 24, 25, 28, 29].map(d => ({ id: `sp25-exam-${d}`, title: 'Final Exam', date: new Date(2025, 3, d), type: 'exam' as const })),
+  ...[29, 30].map(d => ({ id: `sp26-exam-${d}`, title: 'Final Exam', date: new Date(2026, 3, d), type: 'exam' as const })),
+  ...[1, 4, 5].map(d => ({ id: `sp26-exam-may-${d}`, title: 'Final Exam', date: new Date(2026, 4, d), type: 'exam' as const })),
+  ...[28, 29, 30].map(d => ({ id: `sp27-exam-${d}`, title: 'Final Exam', date: new Date(2027, 3, d), type: 'exam' as const })),
+  ...[3, 4].map(d => ({ id: `sp27-exam-may-${d}`, title: 'Final Exam', date: new Date(2027, 4, d), type: 'exam' as const })),
+  ...[26, 27, 28].map(d => ({ id: `sp28-exam-${d}`, title: 'Final Exam', date: new Date(2028, 3, d), type: 'exam' as const })),
+  ...[1, 2].map(d => ({ id: `sp28-exam-may-${d}`, title: 'Final Exam', date: new Date(2028, 4, d), type: 'exam' as const })),
+
+  // Breaks & Holidays
+  { id: 'mlk-26', title: 'MLK Jr. Day', date: new Date(2026, 0, 19), type: 'holiday' },
+  { id: 'sb-26', title: 'Spring Break', date: new Date(2026, 2, 16), type: 'holiday' },
+  { id: 'sb-27', title: 'Spring Break', date: new Date(2027, 2, 15), type: 'holiday' },
+  { id: 'au-break-26', title: 'Autumn Break', date: new Date(2026, 9, 15), type: 'holiday' },
+  { id: 'au-break-26b', title: 'Autumn Break', date: new Date(2026, 9, 16), type: 'holiday' },
+];
 
 const EventsSection: React.FC = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>(STATIC_ACADEMIC_DATA);
+  const [loading, setLoading] = useState(false);
 
-  // Comprehensive OSU Academic Calendar Data + Special Aug 15 Marker + Final Exams
-  const CALENDAR_DATA: CalendarEvent[] = [
-    // August 15 Markers (Requested)
-    { id: 'reg-23', title: 'Org Registration Open', date: new Date(2023, 7, 15), type: 'registration' },
-    { id: 'reg-24', title: 'Org Registration Open', date: new Date(2024, 7, 15), type: 'registration' },
-    { id: 'reg-25', title: 'Org Registration Open', date: new Date(2025, 7, 15), type: 'registration' },
-    { id: 'reg-26', title: 'Org Registration Open', date: new Date(2026, 7, 15), type: 'registration' },
-    { id: 'reg-27', title: 'Org Registration Open', date: new Date(2027, 7, 15), type: 'registration' },
+  // 联动 Google Calendar API：当切换周/月份时，动态抓取社团远端事件
+  useEffect(() => {
+    async function fetchGoogleEvents() {
+      setLoading(true);
+      try {
+        const startOfWeekDate = getStartOfWeek(currentDate);
+        const endOfWeekDate = new Date(startOfWeekDate);
+        endOfWeekDate.setDate(endOfWeekDate.getDate() + 7);
 
-    // Autumn Semester Starts
-    { id: 'au23-start', title: 'Autumn Classes Begin', date: new Date(2023, 7, 22), type: 'academic' },
-    { id: 'au24-start', title: 'Autumn Classes Begin', date: new Date(2024, 7, 20), type: 'academic' },
-    { id: 'au25-start', title: 'Autumn Classes Begin', date: new Date(2025, 7, 26), type: 'academic' },
-    { id: 'au26-start', title: 'Autumn Classes Begin', date: new Date(2026, 7, 25), type: 'academic' },
-    { id: 'au27-start', title: 'Autumn Classes Begin', date: new Date(2027, 7, 24), type: 'academic' },
+        const timeMin = startOfWeekDate.toISOString();
+        const timeMax = endOfWeekDate.toISOString();
 
-    // Final Examinations - Autumn
-    ...[8, 11, 12, 13, 14].map(d => ({ id: `au23-exam-${d}`, title: 'Final Exam', date: new Date(2023, 11, d), type: 'exam' as const })),
-    ...[6, 9, 10, 11, 12].map(d => ({ id: `au24-exam-${d}`, title: 'Final Exam', date: new Date(2024, 11, d), type: 'exam' as const })),
-    ...[12, 15, 16, 17, 18].map(d => ({ id: `au25-exam-${d}`, title: 'Final Exam', date: new Date(2025, 11, d), type: 'exam' as const })),
-    ...[11, 14, 15, 16, 17].map(d => ({ id: `au26-exam-${d}`, title: 'Final Exam', date: new Date(2026, 11, d), type: 'exam' as const })),
-    ...[10, 13, 14, 15, 16].map(d => ({ id: `au27-exam-${d}`, title: 'Final Exam', date: new Date(2027, 11, d), type: 'exam' as const })),
+        const res = await fetch(`/api/events?timeMin=${timeMin}&timeMax=${timeMax}`);
+        const data = await res.json();
 
-    // Spring Semester Starts
-    { id: 'sp24-start', title: 'Spring Classes Begin', date: new Date(2024, 0, 8), type: 'academic' },
-    { id: 'sp25-start', title: 'Spring Classes Begin', date: new Date(2025, 0, 6), type: 'academic' },
-    { id: 'sp26-start', title: 'Spring Classes Begin', date: new Date(2026, 0, 12), type: 'academic' },
-    { id: 'sp27-start', title: 'Spring Classes Begin', date: new Date(2027, 0, 11), type: 'academic' },
-    { id: 'sp28-start', title: 'Spring Classes Begin', date: new Date(2028, 0, 10), type: 'academic' },
+        if (data.success && Array.isArray(data.events)) {
+          // 将 Google 返回的事件转换为组件所需的 CalendarEvent 格式（类型设为 'society'）
+          const fetchedSocietyEvents: CalendarEvent[] = data.events.map((item: any) => ({
+  id: item.id,
+  title: item.title,
+  date: new Date(item.startTime),
+  type: 'society' as const,
+  description: item.description,
+  location: item.location, // <-- 加上这一行把后端传过来的 location 接下来
+}));
 
-    // Final Examinations - Spring
-    ...[24, 25, 26, 29, 30].map(d => ({ id: `sp24-exam-${d}`, title: 'Final Exam', date: new Date(2024, 3, d), type: 'exam' as const })),
-    ...[23, 24, 25, 28, 29].map(d => ({ id: `sp25-exam-${d}`, title: 'Final Exam', date: new Date(2025, 3, d), type: 'exam' as const })),
-    ...[29, 30].map(d => ({ id: `sp26-exam-${d}`, title: 'Final Exam', date: new Date(2026, 3, d), type: 'exam' as const })),
-    ...[1, 4, 5].map(d => ({ id: `sp26-exam-may-${d}`, title: 'Final Exam', date: new Date(2026, 4, d), type: 'exam' as const })),
-    ...[28, 29, 30].map(d => ({ id: `sp27-exam-${d}`, title: 'Final Exam', date: new Date(2027, 3, d), type: 'exam' as const })),
-    ...[3, 4].map(d => ({ id: `sp27-exam-may-${d}`, title: 'Final Exam', date: new Date(2027, 4, d), type: 'exam' as const })),
-    ...[26, 27, 28].map(d => ({ id: `sp28-exam-${d}`, title: 'Final Exam', date: new Date(2028, 3, d), type: 'exam' as const })),
-    ...[1, 2].map(d => ({ id: `sp28-exam-may-${d}`, title: 'Final Exam', date: new Date(2028, 4, d), type: 'exam' as const })),
+          // 合并静态学术日历与动态抓取的社团活动
+          // 使用 Map 去重（优先以 Google 远端最新数据为准）
+          const eventMap = new Map<string, CalendarEvent>();
+          STATIC_ACADEMIC_DATA.forEach(e => eventMap.set(e.id, e));
+          fetchedSocietyEvents.forEach(e => eventMap.set(e.id, e));
 
-    // Breaks & Holidays
-    { id: 'mlk-26', title: 'MLK Jr. Day', date: new Date(2026, 0, 19), type: 'holiday' },
-    { id: 'sb-26', title: 'Spring Break', date: new Date(2026, 2, 16), type: 'holiday' },
-    { id: 'sb-27', title: 'Spring Break', date: new Date(2027, 2, 15), type: 'holiday' },
-    { id: 'au-break-26', title: 'Autumn Break', date: new Date(2026, 9, 15), type: 'holiday' },
-    { id: 'au-break-26b', title: 'Autumn Break', date: new Date(2026, 9, 16), type: 'holiday' },
-  ];
+          setCalendarEvents(Array.from(eventMap.values()));
+        }
+      } catch (err) {
+        console.error('Failed to sync Google Calendar events, falling back to static data:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchGoogleEvents();
+  }, [currentDate]);
 
   const getStartOfWeek = (date: Date) => {
     const d = new Date(date);
@@ -86,7 +133,7 @@ const EventsSection: React.FC = () => {
   const monthYear = currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
 
   const getEventsForDay = (day: Date) => {
-    return CALENDAR_DATA.filter(e => e.date.toDateString() === day.toDateString());
+    return calendarEvents.filter(e => e.date.toDateString() === day.toDateString());
   };
 
   return (
@@ -100,7 +147,7 @@ const EventsSection: React.FC = () => {
           <div className="ml-4">
             <h3 className="text-lg font-bold text-gray-900">Academic & Society Roadmap</h3>
             <p className="mt-1 text-sm text-gray-600 leading-relaxed">
-              Tracking OSU academic milestones, final examinations, and BMMSS operations. 
+              Tracking OSU academic milestones, final examinations, and BMMSS operations (Synced with Google Calendar).
               <strong> August 15th</strong> is marked for New Student Organization Registration.
             </p>
           </div>
@@ -117,25 +164,27 @@ const EventsSection: React.FC = () => {
             </div>
             <div>
               <h2 className="text-xl font-black tracking-tight">{monthYear}</h2>
-              <p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest">Multi-Year Academic Tracker</p>
+              <p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest">
+                {loading ? 'Syncing Calendar...' : 'Multi-Year Academic Tracker'}
+              </p>
             </div>
           </div>
-          
+
           <div className="flex items-center bg-gray-800 rounded-xl p-1 border border-gray-700">
-            <button 
+            <button
               onClick={() => navigateWeek(-1)}
               className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
               aria-label="Previous week"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <button 
+            <button
               onClick={() => setCurrentDate(new Date())}
               className="px-4 py-1 text-xs font-bold uppercase tracking-widest hover:text-[#BB0000] transition-colors"
             >
               Today
             </button>
-            <button 
+            <button
               onClick={() => navigateWeek(1)}
               className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
               aria-label="Next week"
@@ -177,32 +226,54 @@ const EventsSection: React.FC = () => {
                     {hour > 12 ? `${hour - 12} PM` : hour === 12 ? '12 PM' : `${hour} AM`}
                   </div>
                   {days.map((day, i) => {
-                    const dayEvents = getEventsForDay(day);
-                    // Standardize positioning of academic/exam markers in early slots
-                    const slotEvents = hour === 8 ? dayEvents : [];
+  const dayEvents = getEventsForDay(day);
 
-                    return (
-                      <div key={i} className="border-r border-gray-100 last:border-r-0 min-h-[5rem] relative hover:bg-gray-50/50 transition-colors p-1 overflow-hidden">
-                        {slotEvents.map(event => (
-                          <div 
-                            key={event.id}
-                            className={`mb-1 p-2 rounded-lg border text-[10px] font-bold leading-tight shadow-sm transition-transform hover:scale-[1.02] cursor-default
-                              ${event.type === 'registration' ? 'bg-[#BB0000] text-white border-red-800' : ''}
-                              ${event.type === 'academic' ? 'bg-slate-100 text-slate-700 border-slate-200' : ''}
-                              ${event.type === 'exam' ? 'bg-purple-50 text-purple-700 border-purple-200' : ''}
-                              ${event.type === 'holiday' ? 'bg-amber-50 text-amber-700 border-amber-200' : ''}
-                            `}
-                          >
-                            <div className="flex items-center gap-1 mb-0.5">
-                              {(event.type === 'registration' || event.type === 'exam') && <Info className="w-2.5 h-2.5" />}
-                              {event.title}
-                            </div>
-                            <span className="opacity-70 text-[8px] font-medium uppercase tracking-tighter">{event.type}</span>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  })}
+  // 核心修改：根据事件真实的开始时间小时来匹配当前行，
+  // 如果是学校那种没有具体时间的静态日历事件（时间默认为0点），默认让它显示在 8 AM 行作为晨间提醒。
+  const slotEvents = dayEvents.filter(event => {
+    const eventHour = event.date.getHours();
+
+    // 如果是学校固定的全天学术日历事件（时间是 00:00），统一放在 8 AM
+    if (eventHour === 0 && event.type !== 'society') {
+      return hour === 8;
+    }
+
+    // 如果是 Google Calendar 传过来的社团活动，按其实际的小时匹配对应的行（例如 17 点代表 5 PM）
+    return eventHour === hour;
+  });
+
+  return (
+    <div key={i} className="border-r border-gray-100 last:border-r-0 min-h-[5rem] relative hover:bg-gray-50/50 transition-colors p-1 overflow-hidden">
+{slotEvents.map(event => (
+  <div
+    key={event.id}
+    className={`mb-1 p-2 rounded-lg border text-[10px] font-bold leading-tight shadow-sm transition-transform hover:scale-[1.02] cursor-default
+      ${event.type === 'registration' ? 'bg-[#BB0000] text-white border-red-800' : ''}
+      ${event.type === 'academic' ? 'bg-slate-100 text-slate-700 border-slate-200' : ''}
+      ${event.type === 'exam' ? 'bg-purple-50 text-purple-700 border-purple-200' : ''}
+      ${event.type === 'holiday' ? 'bg-amber-50 text-amber-700 border-amber-200' : ''}
+      ${event.type === 'society' ? 'bg-blue-50 text-blue-700 border-blue-200' : ''}
+    `}
+  >
+    <div className="flex items-center gap-1 mb-0.5">
+      <Info className="w-2.5 h-2.5" />
+      {event.title}
+    </div>
+    <span className="opacity-70 text-[8px] font-medium uppercase tracking-tighter block">
+      {event.type} {event.date.getHours() !== 0 ? `• ${event.date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+    </span>
+    {/* 新增：如果 Google Calendar 填了地点，这里直接展示 */}
+    {event.location && (
+      <div className="mt-1 text-[8px] text-blue-800 flex items-center gap-0.5 truncate">
+        <MapPin className="w-2 h-2 flex-shrink-0" />
+        <span className="truncate">{event.location}</span>
+      </div>
+    )}
+  </div>
+))}
+    </div>
+  );
+})}
                 </div>
               ))}
             </div>
