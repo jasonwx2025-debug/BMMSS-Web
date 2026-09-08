@@ -5,8 +5,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate');
 
-  const CALENDAR_ID = 'ec1713fdcc59676941bf60f19f66d33a4b27c6bd897985a65970e247debcf969@group.calendar.google.com';
-  const API_KEY = 'AIzaSyDKePN-Rs-F6UfmM9zKeoPhQFOjTIh0EPE';
+  const CALENDAR_ID = 'bmmssclub@gmail.com';
+  const API_KEY = 'AIzaSyCP_vWsbqr6l8OGesYg04zDjqEV8AkcJ6Y';
 
   if (!CALENDAR_ID || !API_KEY) {
     return res.status(500).json({
