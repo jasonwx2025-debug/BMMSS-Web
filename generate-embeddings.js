@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import fs from 'fs';
+import path from 'path';
 
-// 初始化 SDK（确保运行脚本时环境变量中有 GEMINI_API_KEY）
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const rawFAQS = [
@@ -97,38 +97,96 @@ const rawFAQS = [
     }
 ];
 
-async function generateEmbeddings() {
-    console.log("开始生成向量...");
+async function embedText(text) {
+    const embedResult = await ai.models.embedContent({
+        model: 'gemini-embedding-001',
+        contents: text,
+    });
+    return embedResult.embeddings?.[0]?.values || embedResult.embedding?.values;
+}
+
+async function generateClubFaqEmbeddings() {
+    console.log("1. 开始生成社团 FAQ 向量...");
     const faqDatabase = [];
 
     for (const item of rawFAQS) {
         const chunkText = `Q: ${item.Question}\nA: ${item.Answer}`;
-
-        const embedResult = await ai.models.embedContent({
-            model: 'gemini-embedding-001',
-            contents: chunkText,
-        });
-
-        // 💡 适配最新 SDK 的安全解析方式
-        const vector = embedResult.embeddings?.[0]?.values || embedResult.embedding?.values;
+        const vector = await embedText(chunkText);
 
         if (!vector || vector.length === 0) {
-            console.error(`错误: ID ${item.ID} 生成向量失败！`);
+            console.error(`错误: FAQ ID ${item.ID} 生成向量失败！`);
             continue;
         }
 
         faqDatabase.push({
             id: item.ID,
+            category: 'club',
             chunk: chunkText,
-            metadata: { question: item.Question },
-            vector: vector
+            metadata: { question: item.Question, source: 'club-faq' },
+            vector
         });
-
-        console.log(`已成功生成 ID: ${item.ID} 的向量 (维度: ${vector.length})`);
+        console.log(`  [Club FAQ] 已生成 ID: ${item.ID} (维度: ${vector.length})`);
     }
 
     fs.writeFileSync('faq-database.json', JSON.stringify(faqDatabase, null, 2));
-    console.log("向量化完成！faq-database.json 已成功更新。");
+    console.log(`社团 FAQ 向量化完成！共 ${faqDatabase.length} 条 -> faq-database.json\n`);
 }
 
-generateEmbeddings();
+async function generateCompetitionEmbeddings() {
+    const candidates = [
+        path.join(process.cwd(), 'docs', 'mcm-icm-handbook.md'),
+        path.join(process.cwd(), 'mcm-icm-handbook.md')
+    ];
+    const mdPath = candidates.find((p) => fs.existsSync(p));
+
+    if (!mdPath) {
+        console.log("2. 未检测到 mcm-icm-handbook.md，跳过竞赛库生成。");
+        return;
+    }
+
+    console.log(`2. 开始生成竞赛手册向量 (${path.basename(mdPath)})...`);
+    const mdContent = fs.readFileSync(mdPath, 'utf8');
+    const sections = mdContent
+        .split(/^## /m)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+    const compDatabase = [];
+
+    for (let i = 0; i < sections.length; i++) {
+        const lines = sections[i].split('\n');
+        const title = lines[0].trim();
+        const body = lines.slice(1).join('\n').trim();
+        if (!title || !body) continue;
+
+        const chunkText = `Topic: ${title}\n${body}`;
+        const vector = await embedText(chunkText);
+
+        if (!vector || vector.length === 0) {
+            console.error(`错误: 竞赛条目 "${title}" 生成向量失败！`);
+            continue;
+        }
+
+        compDatabase.push({
+            id: `comp-${i + 1}`,
+            category: 'competition',
+            chunk: chunkText,
+            metadata: { question: title, source: 'mcm-icm-handbook.md' },
+            vector
+        });
+        console.log(`  [Competition] 已生成 comp-${i + 1}: ${title}`);
+    }
+
+    fs.writeFileSync('competitions-database.json', JSON.stringify(compDatabase, null, 2));
+    console.log(`竞赛手册向量化完成！共 ${compDatabase.length} 条 -> competitions-database.json\n`);
+}
+
+async function main() {
+    await generateClubFaqEmbeddings();
+    await generateCompetitionEmbeddings();
+}
+
+main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});

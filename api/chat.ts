@@ -1,6 +1,5 @@
 import { processRAGQuery } from '../src/services/ragservices.js';
-import { Faqitem, ScoredFaqIten } from '../src//types/index';
-
+import { Faqitem, ScoredFaqItem } from '../src/types/index';
 
 interface ChatRequestBody {
   message: string;

@@ -1,9 +1,11 @@
 [
   {
     "id": 1,
+    "category": "club",
     "chunk": "Q: What is BMMSS?\nA: BMMSS stands for Buckeyes Mathematical Modeling and Simulation Society. We are an Ohio State student organization focused on mathematical modeling, simulation, computational mathematics, and their applications to real-world problems.",
     "metadata": {
-      "question": "What is BMMSS?"
+      "question": "What is BMMSS?",
+      "source": "club-faq"
     },
     "vector": [
       -0.016978389,
@@ -3082,9 +3084,11 @@
   },
   {
     "id": 2,
+    "category": "club",
     "chunk": "Q: Do I have to be a Math major to join?\nA: No! BMMSS welcomes students from all majors and backgrounds, including Mathematics, Statistics, Computer Science, Engineering, Physics, Economics, Data Science, and anyone interested in quantitative problem-solving.",
     "metadata": {
-      "question": "Do I have to be a Math major to join?"
+      "question": "Do I have to be a Math major to join?",
+      "source": "club-faq"
     },
     "vector": [
       -0.012459321,
@@ -6163,9 +6167,11 @@
   },
   {
     "id": 3,
+    "category": "club",
     "chunk": "Q: Do I need prior experience in mathematical modeling or programming?\nA: Not at all. Beginners are welcome. We plan activities for different experience levels, and many projects are designed to help members learn modeling, coding, and problem-solving skills along the way.",
     "metadata": {
-      "question": "Do I need prior experience in mathematical modeling or programming?"
+      "question": "Do I need prior experience in mathematical modeling or programming?",
+      "source": "club-faq"
     },
     "vector": [
       -0.00002195909,
@@ -9244,9 +9250,11 @@
   },
   {
     "id": 4,
+    "category": "club",
     "chunk": "Q: What does BMMSS do?\nA: Our activities may include modeling projects, workshops, technical talks, coding and simulation sessions, problem-solving discussions, research-related activities, competitions, and social events.",
     "metadata": {
-      "question": "What does BMMSS do?"
+      "question": "What does BMMSS do?",
+      "source": "club-faq"
     },
     "vector": [
       0.004439942,
@@ -12325,9 +12333,11 @@
   },
   {
     "id": 5,
+    "category": "club",
     "chunk": "Q: What kinds of problems does BMMSS work on?\nA: Projects can come from many areas, such as optimization, probability, differential equations, scientific computing, machine learning, transportation, economics, engineering, and other real-world systems.",
     "metadata": {
-      "question": "What kinds of problems does BMMSS work on?"
+      "question": "What kinds of problems does BMMSS work on?",
+      "source": "club-faq"
     },
     "vector": [
       -0.008587426,
@@ -15406,9 +15416,11 @@
   },
   {
     "id": 6,
+    "category": "club",
     "chunk": "Q: What programming languages or software do you use?\nA: Depending on the project, members may use tools such as Python, MATLAB, R, Mathematica, or other computational software. You do not need to know them before joining.",
     "metadata": {
-      "question": "What programming languages or software do you use?"
+      "question": "What programming languages or software do you use?",
+      "source": "club-faq"
     },
     "vector": [
       0.021481093,
@@ -18487,9 +18499,11 @@
   },
   {
     "id": 7,
+    "category": "club",
     "chunk": "Q: Is there a membership fee?\nA: BMMSS aims to keep participation accessible to all Ohio State students. Any fees associated with special activities or competitions, if applicable, will be announced in advance.",
     "metadata": {
-      "question": "Is there a membership fee?"
+      "question": "Is there a membership fee?",
+      "source": "club-faq"
     },
     "vector": [
       -0.0066925897,
@@ -21568,9 +21582,11 @@
   },
   {
     "id": 8,
+    "category": "club",
     "chunk": "Q: How much of a time commitment is BMMSS?\nA: You can participate at the level that works for you. Members may attend general meetings, workshops, or social events casually, while those interested in projects or competitions can become more involved.",
     "metadata": {
-      "question": "How much of a time commitment is BMMSS?"
+      "question": "How much of a time commitment is BMMSS?",
+      "source": "club-faq"
     },
     "vector": [
       -0.012995107,
@@ -24649,9 +24665,11 @@
   },
   {
     "id": 9,
+    "category": "club",
     "chunk": "Q: How can I join BMMSS?\nA: You can join by connecting with us through our official BMMSS communication channels, including our GroupMe, and attending one of our general body meetings or events.",
     "metadata": {
-      "question": "How can I join BMMSS?"
+      "question": "How can I join BMMSS?",
+      "source": "club-faq"
     },
     "vector": [
       -0.0059258,
@@ -27730,9 +27748,11 @@
   },
   {
     "id": 10,
+    "category": "club",
     "chunk": "Q: Why should I join BMMSS?\nA: BMMSS is a place to apply mathematics beyond the classroom, gain computational experience, work on interesting problems, meet students with similar interests, explore research and career opportunities, and build a community around mathematical modeling and simulation.",
     "metadata": {
-      "question": "Why should I join BMMSS?"
+      "question": "Why should I join BMMSS?",
+      "source": "club-faq"
     },
     "vector": [
       -0.018915571,
@@ -30811,9 +30831,11 @@
   },
   {
     "id": 11,
+    "category": "club",
     "chunk": "Q: Is BMMSS only for students who are already good at math?\nA: No. BMMSS is for students who are interested in learning and applying mathematics, not just students who already have advanced mathematical backgrounds. Curiosity and willingness to participate matter more than prior experience.",
     "metadata": {
-      "question": "Is BMMSS only for students who are already good at math?"
+      "question": "Is BMMSS only for students who are already good at math?",
+      "source": "club-faq"
     },
     "vector": [
       -0.007410499,
@@ -33892,9 +33914,11 @@
   },
   {
     "id": 12,
+    "category": "club",
     "chunk": "Q: Can first-year students join BMMSS?\nA: Absolutely. First-year students are especially welcome. Joining early can help you meet students with similar interests, explore different areas of mathematics, and learn about research, internships, and future coursework.",
     "metadata": {
-      "question": "Can first-year students join BMMSS?"
+      "question": "Can first-year students join BMMSS?",
+      "source": "club-faq"
     },
     "vector": [
       -0.016962325,
@@ -36973,9 +36997,11 @@
   },
   {
     "id": 13,
+    "category": "club",
     "chunk": "Q: Can graduate students join or participate?\nA: Yes. Graduate students who are interested in mathematical modeling, computation, or mentoring undergraduate students are welcome to participate in appropriate BMMSS activities.",
     "metadata": {
-      "question": "Can graduate students join or participate?"
+      "question": "Can graduate students join or participate?",
+      "source": "club-faq"
     },
     "vector": [
       -0.0071924143,
@@ -40054,9 +40080,11 @@
   },
   {
     "id": 14,
+    "category": "club",
     "chunk": "Q: Does BMMSS participate in mathematical modeling competitions?\nA: BMMSS plans to encourage and support participation in mathematical modeling and problem-solving competitions. Members may form teams, practice modeling problems, and share strategies and computational methods.",
     "metadata": {
-      "question": "Does BMMSS participate in mathematical modeling competitions?"
+      "question": "Does BMMSS participate in mathematical modeling competitions?",
+      "source": "club-faq"
     },
     "vector": [
       -0.007637456,
@@ -43135,9 +43163,11 @@
   },
   {
     "id": 15,
+    "category": "club",
     "chunk": "Q: Can I propose my own project or problem?\nA: Yes! Members are encouraged to bring their own ideas. If you have an interesting mathematical, scientific, engineering, economic, or computational problem, BMMSS can be a place to find teammates and develop the idea into a modeling project.",
     "metadata": {
-      "question": "Can I propose my own project or problem?"
+      "question": "Can I propose my own project or problem?",
+      "source": "club-faq"
     },
     "vector": [
       -0.0018606415,
@@ -46216,9 +46246,11 @@
   },
   {
     "id": 16,
+    "category": "club",
     "chunk": "Q: Does BMMSS offer research opportunities?\nA: BMMSS itself is a student organization rather than a research lab, but we hope to help members learn about undergraduate research, connect with faculty and researchers, develop technical skills, and prepare for future research opportunities.",
     "metadata": {
-      "question": "Does BMMSS offer research opportunities?"
+      "question": "Does BMMSS offer research opportunities?",
+      "source": "club-faq"
     },
     "vector": [
       0.011115414,
@@ -49297,9 +49329,11 @@
   },
   {
     "id": 17,
+    "category": "club",
     "chunk": "Q: Will BMMSS help me prepare for internships or graduate school?\nA: It can. BMMSS activities can help members build experience in problem solving, programming, teamwork, technical communication, research, and project development, all of which can be useful for internships and graduate study.",
     "metadata": {
-      "question": "Will BMMSS help me prepare for internships or graduate school?"
+      "question": "Will BMMSS help me prepare for internships or graduate school?",
+      "source": "club-faq"
     },
     "vector": [
       0.0005387197,
@@ -52378,9 +52412,11 @@
   },
   {
     "id": 18,
+    "category": "club",
     "chunk": "Q: How can I become more involved in BMMSS?\nA: Start by attending meetings and joining our community. Members who want to become more involved can work on projects, help organize events, lead workshops, participate in competitions, contribute ideas, or apply for future leadership opportunities.",
     "metadata": {
-      "question": "How can I become more involved in BMMSS?"
+      "question": "How can I become more involved in BMMSS?",
+      "source": "club-faq"
     },
     "vector": [
       -0.015367334,

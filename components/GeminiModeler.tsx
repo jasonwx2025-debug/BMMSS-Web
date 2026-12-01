@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { generateModelingProblem } from '../services/geminiService';
+import { generateModelingProblem } from '../src/geminiService';
 import { Sparkles, Brain, Loader2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
