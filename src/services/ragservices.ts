@@ -9,8 +9,8 @@ const compData = require('../../competitions-database.json');
 
 const knowledgeBase: any[] = [...faqData, ...compData];
 
-const SIMILARITY_THRESHOLD = 0.70;
-const CACHE_SIMILARITY_THRESHOLD = 0.86;
+const SIMILARITY_THRESHOLD = 0.62;
+const CACHE_SIMILARITY_THRESHOLD = 0.82;
 const TOP_K = 3;
 
 const similarQueryCache = new SemanticQueryCache({
