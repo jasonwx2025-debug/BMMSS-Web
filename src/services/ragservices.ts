@@ -1,8 +1,11 @@
+import { createRequire } from 'node:module';
 import { GoogleGenAI } from '@google/genai';
 import { cosineSimilarity } from '../utils/vector.js';
 import { SemanticQueryCache } from './semanticCacheService.js';
-import faqData from '../../faq-database.json';
-import compData from '../../competitions-database.json';
+
+const require = createRequire(import.meta.url);
+const faqData = require('../../faq-database.json');
+const compData = require('../../competitions-database.json');
 
 const knowledgeBase: any[] = [...faqData, ...compData];
 
@@ -34,7 +37,6 @@ export async function processRAGQuery(message: string): Promise<string> {
         throw new Error("Failed to generate embedding vector.");
     }
 
-    // 1. 先检查是否存在高相似度的历史问题缓存
     const cacheHit = similarQueryCache.get(message, userVector);
     if (cacheHit) {
         console.log(
@@ -43,7 +45,6 @@ export async function processRAGQuery(message: string): Promise<string> {
         return cacheHit.answer;
     }
 
-    // 2. 未命中相似缓存，走跨库向量检索
     const scoredChunks = knowledgeBase.map((item: any) => {
         const score = cosineSimilarity(userVector, item.vector);
         return { ...item, score };
@@ -53,7 +54,7 @@ export async function processRAGQuery(message: string): Promise<string> {
     const relevantChunks = scoredChunks.slice(0, TOP_K);
     const topScore = relevantChunks[0]?.score || 0;
 
-    console.log(`用户提问: "${message}", 最高匹配得分: ${topScore}`);
+    console.log(`KB数量: ${knowledgeBase.length} | 用户提问: "${message}" | 最高匹配得分: ${topScore}`);
 
     let systemInstruction = "";
     const isKnowledgeHit = topScore >= SIMILARITY_THRESHOLD;
@@ -77,7 +78,6 @@ export async function processRAGQuery(message: string): Promise<string> {
         throw new Error("Failed to generate content from Gemini.");
     }
 
-    // 3. 仅在正常命中知识库时写入相似问题缓存
     const cached = similarQueryCache.setIfEligible({
         query: message,
         embedding: userVector,

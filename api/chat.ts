@@ -1,5 +1,4 @@
 import { processRAGQuery } from '../src/services/ragservices.js';
-import { Faqitem, ScoredFaqItem } from '../src/types/index';
 
 interface ChatRequestBody {
   message: string;
@@ -11,8 +10,6 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-
-
     const body = req.body as ChatRequestBody;
     const { message } = body;
 
@@ -20,12 +17,10 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ error: 'Message is required' });
     }
 
-    // 1. 将用户的输入转化为向量
     const reply = await processRAGQuery(message);
 
     return res.status(200).json({ reply });
-
-  } catch (error) {
+  } catch (error: any) {
     console.error("Gemini API Error:", error);
     return res.status(500).json({ error: error.message || 'Internal Server Error' });
   }
