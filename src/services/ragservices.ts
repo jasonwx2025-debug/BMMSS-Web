@@ -1,12 +1,11 @@
-import fs from 'fs';
-import path from 'path';
 import { GoogleGenAI } from '@google/genai';
 import { cosineSimilarity } from '../utils/vector.js';
 import { SemanticQueryCache } from './semanticCacheService.js';
+import faqData from '../../faq-database.json';
+import compData from '../../competitions-database.json';
 
-let cachedKnowledgeBase: any[] | null = null;
+const knowledgeBase: any[] = [...faqData, ...compData];
 
-const KNOWLEDGE_FILES = ['faq-database.json', 'competitions-database.json'];
 const SIMILARITY_THRESHOLD = 0.70;
 const CACHE_SIMILARITY_THRESHOLD = 0.86;
 const TOP_K = 3;
@@ -18,27 +17,12 @@ const similarQueryCache = new SemanticQueryCache({
     minKnowledgeScoreToCache: SIMILARITY_THRESHOLD,
 });
 
-function getKnowledgeBase() {
-    if (!cachedKnowledgeBase) {
-        cachedKnowledgeBase = KNOWLEDGE_FILES.flatMap((fileName) => {
-            const filePath = path.join(process.cwd(), fileName);
-            if (!fs.existsSync(filePath)) {
-                return [];
-            }
-            const fileContent = fs.readFileSync(filePath, 'utf8');
-            return JSON.parse(fileContent);
-        });
-    }
-    return cachedKnowledgeBase;
-}
-
 export async function processRAGQuery(message: string): Promise<string> {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
         throw new Error("GEMINI_API_KEY is not defined in environment variables.");
     }
     const ai = new GoogleGenAI({ apiKey });
-    const knowledgeBase = getKnowledgeBase();
 
     const embedResult = await ai.models.embedContent({
         model: 'gemini-embedding-001',
@@ -76,7 +60,7 @@ export async function processRAGQuery(message: string): Promise<string> {
 
     if (isKnowledgeHit) {
         const contextText = relevantChunks.map((c: any) => c.chunk).join("\n\n");
-        systemInstruction = `You are the BMMSS assistant right now. Please strictly follow the official BMMSS knowledge base below to answer the question:\n${contextText}`;
+        systemInstruction = `You are the official AI assistant of BMMSS. Strictly follow the retrieved knowledge base excerpts below to answer the user's question. If the excerpts cover multiple topics (such as both club membership and competition rules), synthesize all relevant points clearly:\n\n${contextText}`;
     } else {
         systemInstruction = `You are now the official AI assistant of BMMSS. The user's question is not directly recorded in the official club knowledge base. Please provide a friendly and professional response using general knowledge, and suggest that they confirm further by reaching out via GroupMe or attending official club meetings.`;
     }
